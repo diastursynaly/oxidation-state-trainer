@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тотығу дәрежесі тесті</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, focused chemistry workbook page — one question at a time, no noise.
+   IDEA: the blackboard habit of writing oxidation states above each element symbol.
+   PICTURE: the formula itself, very large, with empty answer cells floating above each element.
+   COLOUR and TYPE: white ground, deep ink, one cobalt accent; green/red only for right/wrong. Inter.
+   LAYOUT: progress strip, big formula card, value keypad under it, action button; result screen with mistakes. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1320);--ink:light-dark(#141824,#e9ecf5);--mut:light-dark(#5d6476,#9aa2b8);--line:light-dark(#e3e6ee,#262c40);--card:light-dark(#f4f6fb,#171c2c);--acc:light-dark(#2340c8,#7d93ff);--accInk:light-dark(#fff,#0f1320);--ok:light-dark(#127a3e,#4fd38a);--okBg:light-dark(#e3f5ea,#123222);--bad:light-dark(#c3262f,#ff7a80);--badBg:light-dark(#fde7e8,#3a1619)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 48px}
+#splash{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;text-align:center;padding:24px;color:#fff;cursor:pointer;background:radial-gradient(120% 90% at 50% 38%,#2f4fe0 0%,#1a2ea6 45%,#0a1250 100%);transition:opacity .7s ease,visibility .7s,transform .7s ease}
+#splash.out{opacity:0;visibility:hidden;transform:scale(1.04)}
+#splash .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 60% at 50% 45%,#000 30%,transparent 100%)}
+#splash .tile{position:absolute;width:clamp(52px,9vw,74px);aspect-ratio:1;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-weight:700;font-size:clamp(20px,3.6vw,28px);opacity:.55}
+#splash .tile i{position:absolute;top:4px;right:6px;font-style:normal;font-size:12px;font-weight:700}
+@media(max-width:700px){#splash .tile.w{display:none}}
+.pos{color:#8ff0c8}.neg{color:#ffb3c0}
+#splash .sc{position:relative;max-width:640px}
+#splash .demo{display:inline-flex;align-items:flex-end;gap:2px;font-size:clamp(56px,15vw,104px);font-weight:800;line-height:1;margin-bottom:26px;padding:22px 30px 18px;border-radius:26px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,30,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+#splash .el{display:flex;flex-direction:column;align-items:center}
+#splash .el b{font-size:.3em;font-weight:800;margin-bottom:.12em;padding:.08em .32em;border-radius:.4em;background:rgba(0,0,40,.28)}
+#splash .demo sub{font-size:.45em;vertical-align:baseline;align-self:flex-end}
+#splash .t{font-size:clamp(32px,7.4vw,58px);font-weight:800;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+#splash .a{font-size:clamp(16px,3.6vw,20px);margin:0;color:rgba(255,255,255,.82)}
+#splash .a b{color:#fff}
+#splash .bar{position:absolute;left:0;right:0;margin:0 auto;bottom:44px;width:min(260px,60vw);height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#splash .bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:left}
+#splash .skip{position:absolute;left:0;right:0;bottom:12px;margin:0;font-size:13px;color:rgba(255,255,255,.6)}
+@media(prefers-reduced-motion:no-preference){
+#splash .tile{animation:fl 6s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-14px) rotate(4deg)}}
+#splash .demo{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+#splash .el b{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+#splash .el:nth-child(1) b{animation-delay:.55s}#splash .el:nth-child(2) b{animation-delay:.85s}#splash .el:nth-child(3) b{animation-delay:1.15s}
+#splash .t{animation:in .7s ease-out 1.35s both}#splash .a{animation:in .7s ease-out 1.6s both}
+#splash .bar i{animation:bar 3.8s linear both}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+.by{margin:0 0 14px;font-size:15px;color:var(--mut)}.by b{color:var(--acc);font-weight:700}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.sub{color:var(--mut);margin:0 0 20px}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.dots i{height:8px;border-radius:4px;background:var(--line)}
+.dots i.cur{background:var(--acc)}.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:14px;margin-bottom:14px;flex-wrap:wrap}
+.meta b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,34px) 14px 26px;text-align:center}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);border:1px solid currentColor;border-radius:99px;padding:2px 12px;margin-bottom:6px}
+.ask{color:var(--mut);font-size:15px;margin:0 0 4px}
+.f{display:inline-flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;margin:16px auto 6px;font-weight:600;font-size:clamp(44px,12vw,84px);line-height:1;max-width:100%}
+.col{display:flex;flex-direction:column;align-items:center}
+.sym{padding:0 1px}
+.sb{font-size:.48em;padding-bottom:.02em;align-self:flex-end;margin-right:1px}
+.par{font-weight:400;color:var(--mut)}
+.slot{font:700 clamp(17px,4.4vw,24px)/1 Inter,sans-serif;min-width:clamp(44px,11vw,58px);height:44px;margin:0 2px 8px;border-radius:12px;border:2px dashed var(--mut);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0 6px;font-variant-numeric:tabular-nums}
+.slot.on{border:2px solid var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.slot.fill{border-style:solid;border-color:var(--ink)}
+.slot.ok{border:2px solid var(--ok);background:var(--okBg);color:var(--ok)}
+.slot.bad{border:2px solid var(--bad);background:var(--badBg);color:var(--bad)}
+.slot:focus-visible,.k:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fix{font:700 14px Inter,sans-serif;color:var(--ok);height:18px;margin-top:-4px;white-space:nowrap}
+.spacer{height:44px;margin-bottom:8px}
+.pad{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:22px 0 4px}
+.k{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Inter,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.k:hover{border-color:var(--acc)}.k:disabled{opacity:.35;cursor:default}
+.k.z{color:var(--mut)}
+.fb{min-height:56px;margin:14px 0 0;font-size:15px}
+.fb .h{font-weight:700;font-size:17px}.fb .h.ok{color:var(--ok)}.fb .h.bad{color:var(--bad)}
+.sum{color:var(--mut);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:50px;padding:0 28px;border-radius:14px;border:0;background:var(--acc);color:var(--accInk);font:700 17px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.res{text-align:center}
+.big{font-size:clamp(64px,18vw,120px);font-weight:800;line-height:1;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.big small{font-size:.35em;color:var(--mut);font-weight:600}
+.grade{font-size:19px;font-weight:600;margin:0 0 24px}
+.list{text-align:left;display:grid;gap:8px;margin-top:10px}
+.it{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px;flex-wrap:wrap}
+.it .fm{font-weight:700;font-size:20px}
+.it .an{font-size:14px;color:var(--mut)}.it .an b{color:var(--ok)}.it .an s{color:var(--bad)}
+.hint{color:var(--mut);font-size:13px;margin-top:18px;text-align:center}
+h2{font-size:20px;margin:28px 0 4px;text-align:left}
+@media(max-width:600px){.pad{grid-template-columns:repeat(7,minmax(0,1fr))}.slot{height:40px}.spacer{height:40px}}
+@media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="splash" role="dialog" aria-label="Кіріспе"><div class="grid"></div><span class="tile" style="left:8%;top:10%;animation-delay:-0s">Fe<i class="pos">+3</i></span><span class="tile" style="left:80%;top:8%;animation-delay:-1.2s">Cl<i class="neg">−1</i></span><span class="tile" style="left:6%;top:70%;animation-delay:-0.6s">S<i class="pos">+6</i></span><span class="tile" style="left:84%;top:66%;animation-delay:-2s">N<i class="neg">−3</i></span><span class="tile w" style="left:18%;top:38%;animation-delay:-1.6s">Cr<i class="pos">+6</i></span><span class="tile w" style="left:72%;top:36%;animation-delay:-0.3s">O<i class="neg">−2</i></span><span class="tile" style="left:40%;top:6%;animation-delay:-2.4s">P<i class="pos">+5</i></span><span class="tile" style="left:52%;top:82%;animation-delay:-0.9s">H<i class="pos">+1</i></span><span class="tile" style="left:90%;top:88%;animation-delay:-1.4s">Al<i class="pos">+3</i></span><span class="tile" style="left:4%;top:90%;animation-delay:-2.8s">C<i class="neg">−4</i></span>
+<div class="sc"><div class="demo"><span class="el"><b class="pos">+1</b>K</span><span class="el"><b class="pos">+7</b>Mn</span><span class="el"><b class="neg">−2</b>O</span><sub>4</sub></div>
+<p class="t">Тотығу дәрежесін тап</p><p class="a">Құрастырған <b>Диас Қайратұлы</b></p></div>
+<div class="bar"><i></i></div><p class="skip">Бастау үшін экранды бас</p></div>
+<div class="wrap">
+  <p class="by">Ізгі ниетпен <b>Dias Sempai</b></p>
+  <h1>Тотығу дәрежесін анықта</h1>
+  <p class="sub">120 формуладан кездейсоқ 20 сұрақ — бинарлы және үш элементті қосылыстар. Әр элементтің үстіндегі ұяшықты таңдап, мәнін бас.</p>
+  <div id="app"></div>
+  <p class="hint">Пернетақта: Enter — тексеру / келесі, Backspace — ұяшықты тазалау.</p>
+</div>
+<script>
+{
+const RAW=`H2O:H+1,O-2;NaCl:Na+1,Cl-1;CO2:C+4,O-2;CO:C+2,O-2;SO2:S+4,O-2;SO3:S+6,O-2;NH3:N-3,H+1;CH4:C-4,H+1;H2S:H+1,S-2;HCl:H+1,Cl-1;
+Fe2O3:Fe+3,O-2;FeO:Fe+2,O-2;Al2O3:Al+3,O-2;CaO:Ca+2,O-2;MgO:Mg+2,O-2;Na2O:Na+1,O-2;K2O:K+1,O-2;P2O5:P+5,O-2;P2O3:P+3,O-2;N2O5:N+5,O-2;
+NO2:N+4,O-2;NO:N+2,O-2;N2O:N+1,O-2;N2O3:N+3,O-2;Cl2O7:Cl+7,O-2;Cl2O:Cl+1,O-2;Mn2O7:Mn+7,O-2;MnO2:Mn+4,O-2;CrO3:Cr+6,O-2;Cr2O3:Cr+3,O-2;
+CuO:Cu+2,O-2;Cu2O:Cu+1,O-2;SiO2:Si+4,O-2;PH3:P-3,H+1;NaH:Na+1,H-1;CaH2:Ca+2,H-1;OF2:O+2,F-1;H2O2:H+1,O-1;Na2O2:Na+1,O-1;BaO2:Ba+2,O-1;
+Al4C3:Al+3,C-4;CaC2:Ca+2,C-1;Mg3N2:Mg+2,N-3;Ca3P2:Ca+2,P-3;FeS:Fe+2,S-2;FeS2:Fe+2,S-1;Al2S3:Al+3,S-2;ZnS:Zn+2,S-2;CS2:C+4,S-2;CCl4:C+4,Cl-1;
+PCl5:P+5,Cl-1;PCl3:P+3,Cl-1;SF6:S+6,F-1;FeCl3:Fe+3,Cl-1;CuCl2:Cu+2,Cl-1;AgCl:Ag+1,Cl-1;Li3N:Li+1,N-3;ClO2:Cl+4,O-2;SnO2:Sn+4,O-2;PbO:Pb+2,O-2;
+MnO:Mn+2,O-2;SiC:Si+4,C-4;
+H2SO4:H+1,S+6,O-2;H2SO3:H+1,S+4,O-2;HNO3:H+1,N+5,O-2;HNO2:H+1,N+3,O-2;H3PO4:H+1,P+5,O-2;H2CO3:H+1,C+4,O-2;H2SiO3:H+1,Si+4,O-2;HClO4:H+1,Cl+7,O-2;
+HClO3:H+1,Cl+5,O-2;HClO2:H+1,Cl+3,O-2;HClO:H+1,Cl+1,O-2;NaOH:Na+1,O-2,H+1;Ca(OH)2:Ca+2,O-2,H+1;Fe(OH)3:Fe+3,O-2,H+1;Al(OH)3:Al+3,O-2,H+1;
+KMnO4:K+1,Mn+7,O-2;K2MnO4:K+1,Mn+6,O-2;K2Cr2O7:K+1,Cr+6,O-2;K2CrO4:K+1,Cr+6,O-2;K2FeO4:K+1,Fe+6,O-2;Na2SO3:Na+1,S+4,O-2;Na2S2O3:Na+1,S+2,O-2;
+KClO3:K+1,Cl+5,O-2;NaClO:Na+1,Cl+1,O-2;KIO3:K+1,I+5,O-2;KNO3:K+1,N+5,O-2;NaNO2:Na+1,N+3,O-2;CaCO3:Ca+2,C+4,O-2;Ca3(PO4)2:Ca+2,P+5,O-2;
+NH4Cl:N-3,H+1,Cl-1;(NH4)2S:N-3,H+1,S-2;Fe2(SO4)3:Fe+3,S+6,O-2;FeSO4:Fe+2,S+6,O-2;NaAlO2:Na+1,Al+3,O-2;LiAlH4:Li+1,Al+3,H-1;
+Na2CO3:Na+1,C+4,O-2;K3PO4:K+1,P+5,O-2;Na2SiO3:Na+1,Si+4,O-2;
+Cu(OH)2:Cu+2,O-2,H+1;Cr(OH)3:Cr+3,O-2,H+1;Ba(NO2)2:Ba+2,N+3,O-2;Hg2(NO3)2:Hg+1,N+5,O-2;Al2(SO4)3:Al+3,S+6,O-2;Sn(SO4)2:Sn+4,S+6,O-2;Mg3(PO4)2:Mg+2,P+5,O-2;
+Ca(PO3)2:Ca+2,P+5,O-2;Ca3(AsO4)2:Ca+2,As+5,O-2;Al2(SiO3)3:Al+3,Si+4,O-2;Ca(ClO)2:Ca+2,Cl+1,O-2;Ba(ClO2)2:Ba+2,Cl+3,O-2;Mg(ClO3)2:Mg+2,Cl+5,O-2;
+Fe(ClO4)3:Fe+3,Cl+7,O-2;Ca(MnO4)2:Ca+2,Mn+7,O-2;Ca(IO3)2:Ca+2,I+5,O-2;Ba(BrO3)2:Ba+2,Br+5,O-2;Fe(NO3)2:Fe+2,N+5,O-2;Zn(OH)2:Zn+2,O-2,H+1;Cr2(SO4)3:Cr+3,S+6,O-2`;
+const BANK=RAW.replace(/\s/g,'').split(';').map(s=>{const[f,a]=s.split(':');const ans={};a.split(',').forEach(p=>{const m=p.match(/^([A-Z][a-z]?)([+-]\d)$/);ans[m[1]]=+m[2]});return{f,ans,els:Object.keys(ans)}});
+const N=20,VALS=[-4,-3,-2,-1,0,1,2,3,4,5,6,7,8];
+const fmt=v=>v===0?'0':(v>0?'+':'−')+Math.abs(v);
+function tokens(f){const t=[];let i=0;while(i<f.length){const c=f[i];if(c==='('||c===')'){t.push({p:c});i++}else if(/\d/.test(c)){let n='';while(/\d/.test(f[i]||''))n+=f[i++];t.push({n})}else{const m=f.slice(i).match(/^[A-Z][a-z]?/)[0];t.push({e:m});i+=m.length}}return t}
+function counts(f){const st=[{}];let i=0;while(i<f.length){const c=f[i];if(c==='('){st.push({});i++}else if(c===')'){i++;let n='';while(/\d/.test(f[i]||''))n+=f[i++];const g=st.pop(),t=st[st.length-1];for(const k in g)t[k]=(t[k]||0)+g[k]*(+n||1)}else{const m=f.slice(i).match(/^([A-Z][a-z]?)(\d*)/);i+=m[0].length;const t=st[st.length-1];t[m[1]]=(t[m[1]]||0)+(+m[2]||1)}}return st[0]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const app=document.getElementById('app');
+let Q,idx,state,active,checked;
+function start(){Q=shuffle(BANK).slice(0,N).map(q=>({...q,user:{},ok:null}));idx=0;load()}
+function load(){state=Q[idx].user;active=Q[idx].els.find(e=>state[e]===undefined)||Q[idx].els[0];checked=false;render(true)}
+function sumLine(q,src){const c=counts(q.f);return q.els.map(e=>(c[e]>1?c[e]+'·':'')+'('+fmt(src[e])+')').join(' + ')+' = '+q.els.reduce((s,e)=>s+c[e]*src[e],0)}
+function formulaHTML(q){const seen={};const t=tokens(q.f);let h='';t.forEach(k=>{if(k.p)h+=`<span class="par sym">${k.p}</span>`;else if(k.n)h+=`<span class="sb">${k.n}</span>`;else{const first=!seen[k.e];seen[k.e]=1;let s='<div class="spacer"></div>',fx='';if(first){const v=state[k.e],cls=['slot'];if(checked)cls.push(v===q.ans[k.e]?'ok':'bad');else{if(v!==undefined)cls.push('fill');if(active===k.e)cls.push('on')}s=`<button class="${cls.join(' ')}" data-el="${k.e}" aria-label="${k.e} тотығу дәрежесі">${v===undefined?'?':fmt(v)}</button>`;if(checked&&v!==q.ans[k.e])fx=fmt(q.ans[k.e])}h+=`<div class="col">${s}<span class="sym">${k.e}</span></div>`}});return h}
+function corrections(q){if(!checked)return'';return q.els.filter(e=>state[e]!==q.ans[e]).map(e=>`${e}: ${fmt(q.ans[e])}`).join(', ')}
+function render(anim){const q=Q[idx];const done=q.els.every(e=>state[e]!==undefined);const score=Q.filter(x=>x.ok).length;
+const dots=Q.map((x,i)=>`<i class="${x.ok===true?'ok':x.ok===false?'bad':i===idx?'cur':''}"></i>`).join('');
+let fb='';if(checked){const fix=corrections(q);fb=q.ok?`<div class="h ok">Дұрыс!</div><div class="sum">${sumLine(q,q.ans)}</div>`:`<div class="h bad">Қате. Дұрыс жауап — ${fix}</div><div class="sum">Тексеру: ${sumLine(q,q.ans)}</div>`}
+app.innerHTML=`<div class="dots">${dots}</div><div class="meta"><span>Сұрақ <b>${idx+1}</b> / ${N}</span><span>Дұрыс: <b>${score}</b></span></div>
+<div class="card${anim?' pop':''}"><span class="tag">${q.els.length===2?'Бинарлы қосылыс':'Үш элементті қосылыс'}</span>
+<div><div class="f">${formulaHTML(q)}</div></div>
+<div class="pad">${VALS.map(v=>`<button class="k${v===0?' z':''}" data-v="${v}" ${checked?'disabled':''}>${fmt(v)}</button>`).join('')}</div>
+<div class="fb">${fb}</div>
+<div class="row">${checked?`<button class="btn" id="next">${idx<N-1?'Келесі →':'Нәтижені көру'}</button>`:`<button class="btn ghost" id="clr">Тазалау</button><button class="btn" id="chk" ${done?'':'disabled'}>Тексеру</button>`}</div></div>`}
+function finish(){const score=Q.filter(x=>x.ok).length;const pct=score/N;const g=pct===1?'Керемет! Барлығы дұрыс.':pct>=.85?'Өте жақсы нәтиже!':pct>=.6?'Жақсы, бірақ қателерді қайталап шық.':'Ережелерді қайталап, тағы байқап көр.';
+const bad=Q.filter(x=>!x.ok);
+const list=bad.map(q=>`<div class="it"><span class="fm">${q.f.replace(/(\d+)/g,'<sub>$1</sub>')}</span><span class="an">${q.els.map(e=>q.user[e]===q.ans[e]?`${e} ${fmt(q.ans[e])}`:`${e} <s>${fmt(q.user[e])}</s> <b>${fmt(q.ans[e])}</b>`).join(' · ')}</span></div>`).join('');
+app.innerHTML=`<div class="card res pop"><span class="tag">Тест аяқталды</span><div class="big">${score}<small> / ${N}</small></div><p class="grade">${g}</p>
+<div class="row"><button class="btn" id="again">Жаңа 20 формула</button></div>
+${bad.length?`<h2>Қателер (${bad.length})</h2><div class="list">${list}</div>`:''}</div>`;window.scrollTo({top:0,behavior:'smooth'})}
+function setVal(v){const q=Q[idx];if(checked)return;state[active]=v;const i=q.els.indexOf(active);const nx=q.els.slice(i+1).concat(q.els.slice(0,i)).find(e=>state[e]===undefined);if(nx)active=nx;render()}
+function check(){const q=Q[idx];if(!q.els.every(e=>state[e]!==undefined))return;checked=true;q.ok=q.els.every(e=>state[e]===q.ans[e]);render()}
+function next(){if(idx<N-1){idx++;load()}else finish()}
+app.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+if(b.dataset.el&&!checked){active=b.dataset.el;render()}
+else if(b.dataset.v!==undefined)setVal(+b.dataset.v);
+else if(b.id==='chk')check();else if(b.id==='next')next();else if(b.id==='again')start();
+else if(b.id==='clr'){for(const k in state)delete state[k];active=Q[idx].els[0];render()}});
+document.addEventListener('keydown',ev=>{if(!Q)return;if(ev.key==='Enter'){if(document.getElementById('again'))return;ev.preventDefault();checked?next():check()}else if(ev.key==='Backspace'&&!checked&&state&&active){delete state[active];render()}});
+start();
+const sp=document.getElementById('splash');const hide=()=>sp.classList.add('out');setTimeout(hide,4000);sp.addEventListener('click',hide);
+}
+</script>
+</body>
+</html>
